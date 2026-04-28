@@ -11,12 +11,39 @@
     "criticality_variables": 552,
     "edge_variables": 276,
     "four_color_variables": 96,
+    "generator": {
+      "name": "ks24_cnf_schema.py",
+      "version": "2026-04-28.1"
+    },
+    "include_critical": true,
+    "include_four_color": true,
+    "include_non010": false,
+    "include_triangle_unique": true,
     "n": 24,
-    "non010_average_clause_length_if_included": null,
-    "non010_literal_occurrences_if_included": 0,
+    "non010_average_clause_length_if_included": 322.0,
+    "non010_literal_occurrences_if_included": 5402263552,
+    "non010_literal_occurrences_in_output": 0,
     "total_clauses": 159674,
     "total_variables": 2948,
-    "triangle_variables": 2024
+    "triangle_variables": 2024,
+    "variable_ranges": {
+      "criticality_d": [
+        2397,
+        2948
+      ],
+      "edges": [
+        1,
+        276
+      ],
+      "four_color_q": [
+        2301,
+        2396
+      ],
+      "triangles": [
+        277,
+        2300
+      ]
+    }
   },
   "core_without_non010": {
     "clauses_criticality_witness": 0,
@@ -30,12 +57,33 @@
     "criticality_variables": 0,
     "edge_variables": 276,
     "four_color_variables": 0,
+    "generator": {
+      "name": "ks24_cnf_schema.py",
+      "version": "2026-04-28.1"
+    },
+    "include_critical": false,
+    "include_four_color": false,
+    "include_non010": false,
+    "include_triangle_unique": false,
     "n": 24,
-    "non010_average_clause_length_if_included": null,
-    "non010_literal_occurrences_if_included": 0,
+    "non010_average_clause_length_if_included": 322.0,
+    "non010_literal_occurrences_if_included": 5402263552,
+    "non010_literal_occurrences_in_output": 0,
     "total_clauses": 46070,
     "total_variables": 2300,
-    "triangle_variables": 2024
+    "triangle_variables": 2024,
+    "variable_ranges": {
+      "criticality_d": null,
+      "edges": [
+        1,
+        276
+      ],
+      "four_color_q": null,
+      "triangles": [
+        277,
+        2300
+      ]
+    }
   },
   "full_core_with_all_non010_no_extra_pruning": {
     "clauses_criticality_witness": 0,
@@ -49,11 +97,32 @@
     "criticality_variables": 0,
     "edge_variables": 276,
     "four_color_variables": 0,
+    "generator": {
+      "name": "ks24_cnf_schema.py",
+      "version": "2026-04-28.1"
+    },
+    "include_critical": false,
+    "include_four_color": false,
+    "include_non010": true,
+    "include_triangle_unique": false,
     "n": 24,
     "non010_average_clause_length_if_included": 322.0,
     "non010_literal_occurrences_if_included": 5402263552,
+    "non010_literal_occurrences_in_output": 5402263552,
     "total_clauses": 16823286,
     "total_variables": 2300,
-    "triangle_variables": 2024
+    "triangle_variables": 2024,
+    "variable_ranges": {
+      "criticality_d": null,
+      "edges": [
+        1,
+        276
+      ],
+      "four_color_q": null,
+      "triangles": [
+        277,
+        2300
+      ]
+    }
   }
 }

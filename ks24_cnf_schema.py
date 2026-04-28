@@ -23,9 +23,12 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import sys
 from itertools import combinations
 from pathlib import Path
 from typing import Dict, Iterable, Iterator, List, Optional, Tuple
+
+GENERATOR_VERSION = "2026-04-28.1"
 
 
 def C(n: int, k: int) -> int:
@@ -64,6 +67,20 @@ class VarMap:
                         self.d_id[(r, v)] = next_id
                         next_id += 1
         self.num_vars = next_id - 1
+
+    def variable_ranges(self) -> dict:
+        def span(values: Iterable[int]) -> Optional[List[int]]:
+            vals = list(values)
+            if not vals:
+                return None
+            return [min(vals), max(vals)]
+
+        return {
+            "edges": span(self.edge_id.values()),
+            "triangles": span(self.tri_id.values()),
+            "four_color_q": span(self.q_id.values()),
+            "criticality_d": span(self.d_id.values()),
+        }
 
     def e(self, i: int, j: int) -> int:
         if i == j:
@@ -196,20 +213,31 @@ def stats(n: int, include_non010: bool, include_four_color: bool, include_critic
           include_triangle_unique: bool) -> dict:
     vm = VarMap(n, include_four_color=include_four_color, include_critical=include_critical)
     non010_literal_occurrences = sum(C(n, r) * (C(r, 2) + C(n - r, 3)) for r in range(n + 1))
+    non010_average = non010_literal_occurrences / (1 << n)
     return {
+        "generator": {
+            "name": "ks24_cnf_schema.py",
+            "version": GENERATOR_VERSION,
+        },
         "n": n,
+        "include_non010": include_non010,
+        "include_four_color": include_four_color,
+        "include_critical": include_critical,
+        "include_triangle_unique": include_triangle_unique,
         "edge_variables": C(n, 2),
         "triangle_variables": C(n, 3),
         "four_color_variables": 4 * n if include_four_color else 0,
         "criticality_variables": n * (n - 1) if include_critical else 0,
         "total_variables": vm.num_vars,
+        "variable_ranges": vm.variable_ranges(),
         "clauses_triangle_iff": 4 * C(n, 3),
         "clauses_squarefree": 3 * C(n, 4),
         "clauses_min_degree_ge_3_naive": n * C(n - 1, n - 3),
         "clauses_vertex_in_triangle": n,
         "clauses_non010_all_colourings": (1 << n) if include_non010 else 0,
-        "non010_literal_occurrences_if_included": non010_literal_occurrences if include_non010 else 0,
-        "non010_average_clause_length_if_included": (non010_literal_occurrences / (1 << n)) if include_non010 else None,
+        "non010_literal_occurrences_in_output": non010_literal_occurrences if include_non010 else 0,
+        "non010_literal_occurrences_if_included": non010_literal_occurrences,
+        "non010_average_clause_length_if_included": non010_average,
         "clauses_triangle_unique_redundant": C(n, 2) * C(n - 2, 2) if include_triangle_unique else 0,
         "clauses_four_color_witness": (n + n * C(4, 2) + 4 * C(n, 2)) if include_four_color else 0,
         "clauses_criticality_witness": n * (C(n - 1, 2) + C(n - 1, 3)) if include_critical else 0,
@@ -253,6 +281,8 @@ def main() -> None:
     p.add_argument("--n", type=int, default=24)
     p.add_argument("--out", type=Path, help="write DIMACS CNF to this path")
     p.add_argument("--include-non010", action="store_true", help="expand all 2^n non-010 blocking clauses")
+    p.add_argument("--force-full-non010", action="store_true",
+                   help="permit writing the full all-colourings non-010 expansion for n >= 20")
     p.add_argument("--include-four-color", action="store_true", help="add existential 4-colourability witness constraints")
     p.add_argument("--include-critical", action="store_true", help="add vertex-critical first-counterexample witness constraints")
     p.add_argument("--include-triangle-unique", action="store_true", help="add redundant binary unique-completion clauses")
@@ -260,10 +290,17 @@ def main() -> None:
     args = p.parse_args()
 
     s = stats(args.n, args.include_non010, args.include_four_color, args.include_critical, args.include_triangle_unique)
+    s["command"] = " ".join(sys.argv)
     print(json.dumps(s, indent=2, sort_keys=True))
     if args.stats_json:
         args.stats_json.write_text(json.dumps(s, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     if args.out:
+        if args.include_non010 and args.n >= 20 and not args.force_full_non010:
+            raise SystemExit(
+                "Refusing to write the full all-colourings non-010 expansion for n >= 20 "
+                "without --force-full-non010. For n=24 this is 16,777,216 clauses "
+                "and 5,402,263,552 literal occurrences."
+            )
         write_dimacs(args.out, args.n, args.include_non010, args.include_four_color,
                      args.include_critical, args.include_triangle_unique)
 
